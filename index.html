@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" class="lenis lenis-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    // Restore the edition for this history entry on reload or Back.
+    if (location.pathname.endsWith('/') && history.state?.edition === 'old') {
+      location.replace('old-ui.html' + location.search + location.hash);
+    } else if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) {
+      history.replaceState(null, '', './' + location.search + location.hash);
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e7f0fb" />
+  <meta name="description" content="Kaelen Vey — Spatial WebGL & Full-Stack Portfolio featuring a Crystalline 3D Monolith, Interactive 3D Workstation, Physics Sandbox, and Scroll-Controlled Frame Sequence." />
+  <title>Kaelen Vey — Spatial WebGL & Full-Stack Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2304060c'/%3E%3Cpolygon points='32,10 52,22 46,50 32,56 18,50 12,22' fill='none' stroke='%2338e8ff' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%237c83ff'/%3E%3C/svg%3E" />
+
+  <!-- Fonts with Non-Blocking Local Fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <!-- Vendor & Arctic Monolith Design System CSS -->
+  <link rel="stylesheet" href="assets/vendor/lenis.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div id="preloader" class="preloader" hidden>
+    <div class="preloader-seam" aria-hidden="true"></div>
+    <div class="preloader-corners" aria-hidden="true">
+      <span>+</span><span>+</span><span>+</span><span>+</span>
+    </div>
+    <div class="preloader-core">
+      <div class="preloader-emblem" aria-hidden="true">
+        <svg class="preloader-ring-svg" viewBox="0 0 120 120">
+          <circle class="preloader-ring-track" cx="60" cy="60" r="54" />
+          <circle class="preloader-ring-progress" cx="60" cy="60" r="54" />
+        </svg>
+        <span class="preloader-orbit"></span>
+        <span class="preloader-orbit preloader-orbit-offset"></span>
+        <span class="crystal-prism"></span>
+      </div>
+      <div class="preloader-info">
+        <div class="preloader-label">
+          <span class="preloader-brand">VEY // LABS</span>
+          <p id="preloader-status" role="status">Calibrating shaders</p>
+        </div>
+        <span class="preloader-pct" id="preloader-pct" aria-hidden="true">000%</span>
+      </div>
+      <div class="preloader-bar" role="progressbar" aria-label="Portfolio loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="preloader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    if ((!location.hash || location.hash === '#hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const loader = document.getElementById('preloader');
+      loader.hidden = false;
+      setTimeout(() => {
+        if (!loader.classList.contains('is-managed')) loader.hidden = true;
+      }, 3000);
+    }
+  </script>
+
+  <!-- Custom Dual-Ring Reticle Cursor -->
+  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+    <div class="cursor-ring" id="cursor-ring">
+      <span class="cursor-label" id="cursor-label"></span>
+    </div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+  </div>
+
+  <!-- Persistent Cinema Video + WebGL Aurora Backdrop -->
+  <div class="cinema-backdrop" aria-hidden="true">
+    <video id="cinema-bg-video" autoplay muted loop playsinline preload="auto"></video>
+    <canvas id="ambient-shader-canvas"></canvas>
+    <div class="backdrop-grid"></div>
+    <div class="backdrop-vignette"></div>
+  </div>
+
+  <!-- WebGL Fallback Notice -->
+  <div class="webgl-fallback-banner" role="status">
+    <span class="status-dot"></span>
+    <span>2D Compatibility Mode Active — WebGL Disabled</span>
+  </div>
+
+  <!-- Floating Glass Navigation HUD -->
+  <header class="top-hud" aria-label="Primary Navigation">
+    <a href="#hero" class="brand-mark magnetic" data-scroll-target="#hero">
+      <span class="brand-monogram" id="hud-monogram">KV</span>
+      <span id="hud-brand-name">VEY // LABS</span>
+    </a>
+
+    <nav class="hud-nav-links" aria-label="Section Navigation">
+      <a href="#sequence" class="hud-nav-link" data-scroll-target="#sequence">Sequence</a>
+      <a href="#workstation" class="hud-nav-link" data-scroll-target="#workstation">3D Desk</a>
+      <a href="#projects" class="hud-nav-link" data-scroll-target="#projects">Showcase</a>
+      <a href="#playground" class="hud-nav-link" data-scroll-target="#playground">Physics Lab</a>
+      <a href="#craft" class="hud-nav-link" data-scroll-target="#craft">Philosophy</a>
+      <a href="#contact" class="hud-nav-link" data-scroll-target="#contact">Contact</a>
+    </nav>
+
+    <div class="hud-actions">
+      <a href="old-ui.html" class="hud-icon-btn" title="Switch to Old Liquid Chrome UI">OLD UI ↗</a>
+      <button type="button" id="motion-toggle-btn" class="hud-icon-btn" aria-pressed="false" title="Toggle Reduced Motion">
+        MOTION: FULL
+      </button>
+      <a href="#contact" class="btn-magnetic btn-glass btn-sm magnetic" data-scroll-target="#contact">
+        Initiate
+      </a>
+    </div>
+  </header>
+
+  <!-- Right-Edge Coordinate Rail -->
+  <aside class="progress-rail" aria-label="Section Progress Navigation">
+    <button type="button" class="rail-dot-btn is-active" data-section="hero" aria-label="Jump to Hero">
+      <span class="rail-label">01 // MONOLITH</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="sequence" aria-label="Jump to Scroll Sequence">
+      <span class="rail-label">02 // SEQUENCE</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="workstation" aria-label="Jump to 3D Workstation">
+      <span class="rail-label">03 // 3D DESK</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="projects" aria-label="Jump to 3D Device Showcase">
+      <span class="rail-label">04 // SHOWCASE</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="playground" aria-label="Jump to Physics Sandbox">
+      <span class="rail-label">05 // PHYSICS LAB</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="craft" aria-label="Jump to Philosophy">
+      <span class="rail-label">06 // CRAFT</span><span class="rail-pip"></span>
+    </button>
+    <button type="button" class="rail-dot-btn" data-section="contact" aria-label="Jump to Contact">
+      <span class="rail-label">07 // CONTACT</span><span class="rail-pip"></span>
+    </button>
+  </aside>
+
+  <main id="main-content">
+    <!-- ===================================================================
+         01. LUSION × IGLOO CRYSTALLINE MONOLITH HERO
+         =================================================================== -->
+    <section id="hero" class="hero-section" data-section-id="hero">
+      <div class="hero-ui-layer">
+        <div class="hero-top-meta">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="hero-availability">ACCEPTING SELECT COMMISSIONS — 2026</span>
+          </div>
+          <span class="hero-location" id="hero-location">ZURICH // 47.37°N 8.54°E</span>
+        </div>
+
+        <div class="hero-center-stage">
+          <div class="hero-typography">
+            <span class="mono-eyebrow" id="hero-role-eyebrow">FULL-STACK SYSTEMS ARCHITECT &amp; SPATIAL WEBGL ENGINEER</span>
+            <h1 class="hero-title" aria-label="Kaelen Vey">
+              <span class="line-mask"><span class="line-inner" id="hero-first-name">KAELEN</span></span>
+              <span class="line-mask"><span class="line-inner line-secondary" id="hero-last-name">VEY</span></span>
+            </h1>
+
+            <div class="hero-role-row">
+              <p class="hero-role-text" id="hero-tagline">
+                Sculpting arctic-grade WebGL environments, tactile 3D hardware interfaces, and sub-millisecond cloud architectures.
+              </p>
+            </div>
+
+            <div class="hero-cta-group">
+              <a href="#workstation" class="btn-magnetic btn-primary magnetic" data-scroll-target="#workstation">
+                <span>Enter 3D Workstation</span>
+                <span class="hero-link-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="#playground" class="btn-magnetic btn-glass magnetic" data-scroll-target="#playground">
+                <span>Launch Physics Sandbox</span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="hero-showcase" aria-labelledby="hero-scene-label">
+            <div class="hero-webgl-wrap">
+              <div class="hero-webgl-fallback" aria-hidden="true">
+                <span class="crystal-prism"></span>
+              </div>
+              <canvas id="hero-canvas" aria-label="Interactive 3D crystalline monolith above arctic terrain"></canvas>
+            </div>
+            <figcaption class="hero-scene-caption">
+              <span id="hero-scene-label">Crystal monolith</span>
+              <span id="hero-fps-readout">Static preview</span>
+            </figcaption>
+            <span class="hero-scene-hint">Move your cursor to rotate</span>
+          </figure>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <div class="hero-stats-strip" id="hero-stats-strip"></div>
+          <a href="#sequence" class="scroll-cue" data-scroll-target="#sequence">
+            <span>Deconstruct the crystal</span>
+            <span class="scroll-cue-icon" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         02. APPLE-STYLE SCROLL-CONTROLLED FRAME SEQUENCE
+         =================================================================== -->
+    <section id="sequence" class="sequence-section" data-section-id="sequence" aria-label="Scroll-Controlled 3D Sequence">
+      <div class="sequence-pin-stage" id="sequence-pin-stage">
+        <canvas id="sequence-canvas" width="1280" height="720" aria-label="Scroll-synchronized 3D monolith deconstruction frames"></canvas>
+        <video id="sequence-video" muted playsinline preload="metadata"></video>
+
+        <div class="sequence-overlay-ui">
+          <div class="sequence-beats-stack" id="sequence-beats-stack"></div>
+
+          <div class="sequence-hud-telemetry frost-panel">
+            <div style="display:flex;justify-content:space-between;width:100%;gap:1.5rem;font-family:var(--font-mono);font-size:0.68rem;">
+              <span style="color:var(--text-muted);">SCROLL SCRUB</span>
+              <span id="sequence-frame-counter" style="color:var(--aurora-cyan);">FRM 001 / 072</span>
+            </div>
+            <div class="sequence-progress-track">
+              <div class="sequence-progress-fill" id="sequence-progress-fill"></div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.63rem;color:var(--text-muted);" id="sequence-source-badge">
+              MODE: WEBP FRAME SEQUENCE
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03. HENRY HEFFERNAN INTERACTIVE 3D WORKSTATION & PROJECTS
+         =================================================================== -->
+    <section id="workstation" class="workstation-section" data-section-id="workstation">
+      <div class="section-container">
+        <div class="workstation-header">
+          <div>
+            <span class="mono-eyebrow">03 // INTERACTIVE 3D WORKSTATION</span>
+            <h2 class="glacial-text">Spatial Studio Desk &amp; Case Studies</h2>
+          </div>
+
+          <div class="workstation-controls-bar">
+            <button type="button" id="desk-focus-btn" class="chip-btn">FOCUS 3D MONITOR</button>
+            <button type="button" id="desk-orbit-btn" class="chip-btn is-active">DESK OVERVIEW</button>
+            <span id="project-counter" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--aurora-cyan);padding-left:0.4rem;">01 / 05</span>
+          </div>
+        </div>
+
+        <div class="workstation-grid">
+          <div class="workstation-stage-shell" data-cursor-label="3D DESK">
+            <canvas id="workstation-canvas" aria-label="Interactive 3D Developer Computer Workstation"></canvas>
+            <div class="stage-overlay-pill">
+              <span>DRAG TO ORBIT DESK</span>
+              <span>•</span>
+              <span>CLICK 3D MONITOR TO FOCUS</span>
+            </div>
+            <div class="workstation-fallback">
+              <img id="workstation-fallback-img" src="assets/projects/aether-spatial-main.png" alt="Project Interface Screenshot" />
+            </div>
+          </div>
+
+          <div class="frost-panel prism-border tilt-card workstation-deck" data-tilt="4">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span class="mono-eyebrow" id="ws-project-cat">01 // WEBGL CLOUD PLATFORM</span>
+                <span class="tech-tag" id="ws-project-year">2026</span>
+              </div>
+
+              <h3 id="ws-project-title" style="font-family:var(--font-display);font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.08;margin-top:0.75rem;">
+                AETHER SPATIAL OS
+              </h3>
+              <p id="ws-project-subtitle" style="color:var(--aurora-blue);font-size:0.9rem;margin-top:0.28rem;font-weight:500;">
+                Real-Time 3D Kubernetes Mesh &amp; Observability Cockpit
+              </p>
+              <p id="ws-project-summary" style="color:var(--text-secondary);font-size:0.9rem;line-height:1.55;margin-top:0.75rem;"></p>
+
+              <div class="project-metrics-row" id="ws-project-metrics" style="margin-top:1rem;"></div>
+              <div class="tech-tag-list" id="ws-project-tech" style="margin-top:0.9rem;"></div>
+            </div>
+
+            <!-- Interactive OS Terminal Synced to 3D Monitor Texture -->
+            <form id="ws-terminal-form" autocomplete="off" style="margin-top:0.4rem;">
+              <label for="ws-terminal-input" class="sr-only">Workstation 3D OS Terminal Command</label>
+              <div class="terminal-bar">
+                <span class="terminal-prompt">kaelen@os:~$</span>
+                <input id="ws-terminal-input" type="text" class="terminal-input" placeholder="try: help, ls, open chronos, stack" />
+                <button type="submit" class="chip-btn" style="padding:0.25rem 0.65rem;font-size:0.65rem;">RUN</button>
+              </div>
+            </form>
+
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+              <button type="button" id="ws-open-case-btn" class="btn-magnetic btn-primary btn-sm magnetic">
+                <span>Open Case Study &amp; Live Sim</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <a id="ws-live-link" href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn-magnetic btn-glass btn-sm">
+                Live Build
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-selector-strip" id="project-selector-strip" role="tablist" aria-label="Select Flagship Project"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         04. CINEMATIC 3D DEVICE SHOWCASE (HORIZONTAL SCROLL + 3D HARDWARE)
+         =================================================================== -->
+    <section id="projects" class="showcase-section" data-section-id="projects">
+      <div class="showcase-pinned-viewport" id="showcase-pinned-viewport">
+        <div class="showcase-top-bar">
+          <div>
+            <span class="mono-eyebrow">04 // CINEMATIC 3D DEVICE SHOWCASE</span>
+            <h2 class="glacial-text">Selected Flagship Systems</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span id="showcase-counter" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--aurora-cyan);">01 / 05</span>
+          </div>
+        </div>
+
+        <div class="showcase-stage-split">
+          <div class="showcase-3d-stage" data-cursor-label="3D DEVICE">
+            <canvas id="showcase-canvas" aria-label="Interactive 3D Laptop, Desktop, and Smartphone Case Study Stage"></canvas>
+            <div class="stage-overlay-pill">
+              <span>DRAG TO ROTATE</span>
+              <span>•</span>
+              <span>CLICK DEVICE TO INSPECT</span>
+            </div>
+            <div class="showcase-fallback-frame">
+              <img id="showcase-fallback-img" src="assets/projects/aether-spatial-main.png" alt="Project Interface Screenshot" />
+            </div>
+          </div>
+
+          <div class="showcase-horizontal-window">
+            <div class="showcase-horizontal-track" id="showcase-horizontal-track"></div>
+          </div>
+        </div>
+
+        <div class="showcase-nav-dock">
+          <div class="showcase-gallery-strip" id="showcase-gallery-strip" role="tablist" aria-label="Jump to Flagship Project"></div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" id="showcase-prev-btn" class="chip-btn" aria-label="Previous Project">← PREV</button>
+            <button type="button" id="showcase-next-btn" class="chip-btn" aria-label="Next Project">NEXT →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05. BRUNO SIMON INTERACTIVE 3D PHYSICS PLAYGROUND & STACK MATRIX
+         =================================================================== -->
+    <section id="playground" class="playground-section" data-section-id="playground">
+      <div class="section-container">
+        <div class="playground-header">
+          <div>
+            <span class="mono-eyebrow">05 // INTERACTIVE 3D PHYSICS LAB</span>
+            <h2 class="glacial-text">Tactile Tech Stack Sandbox</h2>
+          </div>
+
+          <div class="skills-filter-group" role="group" aria-label="Filter Technology Blocks">
+            <button type="button" class="chip-btn is-active" data-skill-filter="all">ALL</button>
+            <button type="button" class="chip-btn" data-skill-filter="frontend">FRONTEND &amp; 3D</button>
+            <button type="button" class="chip-btn" data-skill-filter="backend">BACKEND &amp; DATA</button>
+            <button type="button" class="chip-btn" data-skill-filter="devops">CLOUD &amp; DEVOPS</button>
+          </div>
+        </div>
+
+        <div class="playground-layout">
+          <div class="playground-canvas-shell" data-cursor-label="THROW 3D">
+            <canvas id="playground-canvas" aria-label="Interactive 3D Physics Stack Cubes Arena"></canvas>
+
+            <div class="playground-action-bar">
+              <button type="button" id="pg-shockwave-btn" class="chip-btn">SHOCKWAVE</button>
+              <button type="button" id="pg-zerog-btn" class="chip-btn" aria-pressed="false">ZERO-G: OFF</button>
+              <button type="button" id="pg-reset-btn" class="chip-btn">DROP STACK</button>
+            </div>
+
+            <div class="stage-overlay-pill">
+              <span>DRAG &amp; FLICK CUBES</span>
+              <span>•</span>
+              <span>CLICK BLOCK TO INSPECT</span>
+            </div>
+
+            <div class="skills-fallback-grid" id="skills-fallback-grid"></div>
+          </div>
+
+          <aside class="skills-inspector-panel frost-panel prism-border tilt-card" data-tilt="6" aria-live="polite">
+            <div>
+              <span class="mono-eyebrow">SELECTED ARTIFACT TELEMETRY</span>
+              <div class="skill-badge-row" style="margin-top:0.95rem;">
+                <div class="skill-glyph" id="skill-glyph">3D</div>
+                <div>
+                  <h3 id="skill-name" style="font-family:var(--font-display);font-size:1.6rem;line-height:1.1;">Three.js</h3>
+                  <span id="skill-meta" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--aurora-cyan);">FRONTEND • 6+ YRS</span>
+                </div>
+              </div>
+
+              <div style="margin-top:1.25rem;">
+                <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">
+                  <span>PRODUCTION MASTERY</span>
+                  <span id="skill-level-pct" style="color:var(--text-primary);">97%</span>
+                </div>
+                <div class="skill-meter-track">
+                  <div class="skill-meter-fill" id="skill-meter-fill" style="width:97%;"></div>
+                </div>
+              </div>
+
+              <p id="skill-summary" style="margin-top:0.95rem;font-size:0.92rem;color:var(--text-secondary);line-height:1.55;"></p>
+            </div>
+
+            <div>
+              <span class="mono-eyebrow">CONNECTED STACK</span>
+              <div class="skills-quick-pills" id="skill-connections"></div>
+            </div>
+
+            <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:0.95rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <button type="button" id="skill-prev-btn" class="chip-btn">← PREV</button>
+              <button type="button" id="skill-next-btn" class="chip-btn">NEXT →</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Complete Clickable Stack Directory -->
+        <div class="skills-directory-bar frost-panel">
+          <div class="skills-directory-head">
+            <span class="mono-eyebrow">COMPLETE ENGINEERING MATRIX (<span id="skills-total-count">18</span>)</span>
+            <span style="font-family:var(--font-mono);font-size:0.66rem;color:var(--text-muted);">SELECT NODE TO PULSE IN 3D SANDBOX</span>
+          </div>
+          <div class="skills-all-pills" id="skills-all-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         06. PHILOSOPHY, CRAFT & TRAJECTORY + ATMOSPHERE SHADER LAB
+         =================================================================== -->
+    <section id="craft" class="craft-section" data-section-id="craft">
+      <div class="section-container">
+        <div class="craft-grid">
+          <div class="craft-manifesto">
+            <span class="mono-eyebrow" id="craft-eyebrow">06 // ARCHITECTURAL PHILOSOPHY</span>
+            <h2 class="craft-headline glacial-text reveal-text" id="craft-headline">
+              Digital craft should carry physical weight and effortless speed.
+            </h2>
+            <p class="craft-sub" id="craft-subheadline"></p>
+          </div>
+
+          <div class="craft-overlapping-stack" id="craft-cards-stack"></div>
+        </div>
+
+        <div class="journey-header">
+          <div>
+            <span class="mono-eyebrow">CAREER TRAJECTORY &amp; ENVIRONMENT SHADERS</span>
+            <h3 class="glacial-text">Experience &amp; Atmosphere Lab</h3>
+          </div>
+
+          <div class="atmosphere-switcher" role="group" aria-label="Switch Live Background Atmosphere">
+            <span style="font-family:var(--font-mono);font-size:0.66rem;color:var(--text-muted);padding-inline:0.6rem;">BACKDROP:</span>
+            <button type="button" class="chip-btn is-active" data-shader-mode="aurora">ARCTIC AURORA</button>
+            <button type="button" class="chip-btn" data-shader-mode="tunnel">GLACIAL TUNNEL</button>
+            <button type="button" class="chip-btn" data-shader-mode="terrain">CYBER TERRAIN</button>
+          </div>
+        </div>
+
+        <div class="journey-constellation" id="journey-constellation"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         07. CONTACT TERMINAL & FOOTER
+         =================================================================== -->
+    <section id="contact" class="contact-section" data-section-id="contact">
+      <div class="section-container">
+        <div class="contact-grid">
+          <div>
+            <span class="mono-eyebrow">07 // INITIATE COLLABORATION</span>
+            <h2 class="contact-display-title glacial-text">Let’s Engineer Something Unforgettable.</h2>
+            <p style="color:var(--text-secondary);max-width:44ch;margin-bottom:1.65rem;">
+              Available for senior full-stack architecture, spatial 3D product flagships, and interactive WebGL engineering partnerships.
+            </p>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.85rem;align-items:center;">
+              <button type="button" id="copy-email-btn" class="btn-magnetic btn-primary magnetic">
+                <span id="contact-email-label">hello@kaelenvey.dev</span>
+                <span aria-hidden="true">⧉</span>
+              </button>
+              <div class="tech-tag-list" id="contact-socials-list"></div>
+            </div>
+          </div>
+
+          <form id="contact-form" class="frost-panel prism-border tilt-card" data-tilt="5" novalidate>
+            <div class="mono-eyebrow" style="margin-bottom:1.05rem;">ENCRYPTED TRANSMISSION TERMINAL</div>
+            <div class="field-group">
+              <label for="contact-name">Your Name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" class="field-input" placeholder="Ada Lovelace" required />
+            </div>
+            <div class="field-group">
+              <label for="contact-email">Return Email</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" class="field-input" placeholder="ada@analytical.io" required />
+            </div>
+            <div class="field-group">
+              <label for="contact-brief">Project Brief / Scope</label>
+              <textarea id="contact-brief" name="brief" class="field-input" placeholder="Share your 3D experience goals, stack needs, or timeline..." required></textarea>
+            </div>
+            <button type="submit" class="btn-magnetic btn-glass magnetic" style="width:100%;">
+              <span>Transmit Message</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
+
+        <footer class="footer-bar">
+          <span id="footer-copyright">© 2026 KAELEN VEY — ALL RIGHTS RESERVED</span>
+          <span>THREE.JS • GLSL • GSAP SCROLLTRIGGER • LENIS</span>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a href="old-ui.html" class="chip-btn">SWITCH TO OLD UI ↗</a>
+            <a href="#hero" class="chip-btn" data-scroll-target="#hero">BACK TO MONOLITH ↑</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       FULLSCREEN CASE STUDY & INTERACTIVE SIMULATION MODAL
+       ======================================================================= -->
+  <div id="case-modal" class="case-modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title" aria-hidden="true">
+    <div class="case-modal-backdrop" id="modal-backdrop"></div>
+    <div class="case-modal-sheet" data-lenis-prevent>
+      <div class="modal-header">
+        <div>
+          <span class="mono-eyebrow" id="modal-project-cat">CASE STUDY</span>
+          <h2 id="modal-project-title" class="glacial-text" style="font-family:var(--font-display);font-size:clamp(1.55rem,3vw,2.55rem);margin-top:0.35rem;"></h2>
+          <p id="modal-project-subtitle" style="color:var(--text-secondary);margin-top:0.25rem;"></p>
+        </div>
+        <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="Close Case Study">✕</button>
+      </div>
+
+      <div class="modal-media-stage">
+        <div>
+          <div class="modal-preview-frame" id="modal-preview-frame">
+            <img id="modal-active-img" src="" alt="Project Gallery Preview" />
+            <video id="modal-active-video" controls muted playsinline loop style="display:none;"></video>
+            <canvas id="modal-live-sim-canvas" width="960" height="600" style="display:none;"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.65rem;flex-wrap:wrap;gap:0.5rem;">
+            <span id="modal-media-caption" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);"></span>
+            <button type="button" id="modal-toggle-sim-btn" class="chip-btn">▶ LAUNCH LIVE INTERACTIVE PREVIEW</button>
+          </div>
+          <div class="modal-thumbs" id="modal-thumbs"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:1.15rem;">
+          <div class="frost-panel" style="padding:1.2rem;">
+            <span class="mono-eyebrow">ARCHITECTURE SUMMARY</span>
+            <p id="modal-summary" style="font-size:0.92rem;color:var(--text-secondary);margin-top:0.6rem;"></p>
+            <div style="margin-top:0.95rem;">
+              <span class="mono-eyebrow">CHALLENGE</span>
+              <p id="modal-challenge" style="font-size:0.86rem;color:var(--text-muted);margin-top:0.35rem;"></p>
+            </div>
+            <div style="margin-top:0.95rem;">
+              <span class="mono-eyebrow">ENGINEERING SOLUTION</span>
+              <p id="modal-solution" style="font-size:0.86rem;color:var(--text-secondary);margin-top:0.35rem;"></p>
+            </div>
+          </div>
+
+          <div class="tech-tag-list" id="modal-tech-tags"></div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a id="modal-live-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-magnetic btn-primary btn-sm">Live Experience ↗</a>
+            <a id="modal-repo-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-magnetic btn-glass btn-sm">Source Repository</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Local Vendor Libraries (Self-Contained, Offline & file:// Safe) -->
+  <script src="assets/vendor/three-bundle.js"></script>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/ScrollToPlugin.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+
+  <!-- Spatial Portfolio Modules -->
+  <script src="js/portfolio-data.js"></script>
+  <script src="js/perf-manager.js"></script>
+  <script src="js/cinema-backdrop.js"></script>
+  <script src="js/hero-monolith.js"></script>
+  <script src="js/scroll-sequence.js"></script>
+  <script src="js/workstation-3d.js"></script>
+  <script src="js/device-showcase.js"></script>
+  <script src="js/physics-playground.js"></script>
+  <script src="js/ui-interactions.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
