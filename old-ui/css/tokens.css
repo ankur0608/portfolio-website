@@ -1,0 +1,78 @@
+/* ==========================================================================
+   DESIGN TOKENS — OBSIDIAN EXHIBITION SYSTEM
+   ========================================================================== */
+
+@property --holo-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  /* Core Surfaces */
+  --bg-obsidian: #050508;
+  --bg-deep: #080a12;
+  --bg-surface: rgba(12, 16, 30, 0.52);
+  --bg-surface-strong: rgba(10, 14, 26, 0.78);
+  --bg-glass-hover: rgba(18, 25, 48, 0.68);
+
+  /* Chromatic Lights & Accents */
+  --accent-cyan: #00f0ff;
+  --accent-blue: #38bdf8;
+  --accent-cobalt: #3b82f6;
+  --accent-violet: #8b5cf6;
+  --accent-magenta: #c084fc;
+
+  /* Chrome & Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7b8ba5;
+  --text-dim: #4b5873;
+
+  /* Borders & Specular Highlights */
+  --border-glass: rgba(148, 163, 184, 0.16);
+  --border-glass-bright: rgba(255, 255, 255, 0.24);
+  --specular-top: rgba(255, 255, 255, 0.22);
+
+  /* Typography */
+  --font-display: 'Syne', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-hero: clamp(1.78rem, 4.7vw, 4.65rem);
+  --text-display: clamp(2.0rem, 4.8vw, 4.35rem);
+  --text-h2: clamp(1.7rem, 3.4vw, 2.95rem);
+  --text-h3: clamp(1.2rem, 2vw, 1.65rem);
+  --text-body: clamp(0.95rem, 1.05vw, 1.08rem);
+  --text-micro: 0.72rem;
+
+  /* Spacing & Layout */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Depth & Blur */
+  --blur-glass: blur(22px) saturate(165%);
+  --shadow-glass:
+    0 24px 70px -15px rgba(0, 0, 0, 0.72),
+    0 0 40px -12px rgba(56, 189, 248, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Z-Index Layers */
+  --z-bg-webgl: 0;
+  --z-content: 10;
+  --z-pinned-hud: 30;
+  --z-header: 60;
+  --z-rail: 65;
+  --z-modal: 90;
+  --z-preloader: 100;
+  --z-cursor: 120;
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
